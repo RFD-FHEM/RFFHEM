@@ -1,4 +1,4 @@
-SIGNALduino - FHEM Modules Version 4.0.2
+SIGNALduino - FHEM Modules Version 4.1.0
 
 Base Branch:
 
