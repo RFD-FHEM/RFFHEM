@@ -13,7 +13,9 @@ RUN apt-get update && \
         g++ \
         subversion \
         avrdude \
-        && \
+        libssl-dev \
+        zlib1g-dev \
+        && \        
         rm -rf /var/lib/apt/lists/*
 
 COPY cpanfile /usr/src/app/devcontainer/cpanfile
