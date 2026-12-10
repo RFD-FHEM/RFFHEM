@@ -1,3 +1,10 @@
+2026-12-09 - Release 4.1.0
+
+feat(SIGNALduino): set rfmodeTemp and rfmodeRestore, attribute cc1101_freqOffset for every rfmode, detect firmware support for rfmodeTemp
+fix(SIGNALduino): read cmds on init and refresh config after rfmodeTemp
+fix: no autocreate for WMBUS devices (#1418)
+docs(SIGNALduino): clarify help for rfmodeTemp, rfmodeRestore and cc1101_freqOffset
+chore: bump module version to 4.1.0
 2026-11-15 - no autocreate for WMBUS devices (#1418)
 
 * Update SD_Matchlist.pm
