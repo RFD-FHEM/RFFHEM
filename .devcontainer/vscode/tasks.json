@@ -6,10 +6,10 @@
         {
             "label": "run prove FHEM module tests",
             "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-selected-tests.sh fhem ${input:dynamicFHEMModuleFilesRemembered}",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "/opt/fhem/"
             },
+            "command": "clear; prove ${input:proveOptions} -I FHEM -r --exec 'perl fhem.pl -t' ${input:dynamicFHEMModuleFilesRemembered}",
             "problemMatcher": {
                 "owner": "TAP",
                 "fileLocation": "relative",
@@ -33,10 +33,10 @@
         {
             "label": "run proove all FHEM tests",
             "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-selected-tests.sh fhem",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "/opt/fhem/"
             },
+            "command": "clear; prove ${input:proveOptions} -I FHEMM -r --exec 'perl fhem.pl -t' ${workspaceFolder}/t/FHEM/[0-9][0-9]*",
             "problemMatcher": {
                 "owner": "TAP",
                 "fileLocation": "relative",
@@ -60,10 +60,7 @@
         {
             "label": "run prove Perl module files",
             "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-selected-tests.sh perl ${input:dynamicPERLModuleFilesRemembered}",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
+            "command": "clear; prove ${input:proveOptions} --exec 'perl -I lib -I FHEM'  -r ${input:dynamicPERLModuleFilesRemembered}",
             "problemMatcher": {
                 "owner": "TAP",
                 "fileLocation": "relative",
@@ -87,10 +84,10 @@
         {
             "label": "run prove active file FHEM module test",
             "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-active-test.sh fhem ${file}",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "/opt/fhem/"
             },
+            "command": "prove ${input:proveOptions} -I FHEM -r --exec 'perl fhem.pl -t' ${file}",
             "problemMatcher": {
                 "owner": "TAP",
                 "fileLocation": "relative",
@@ -114,109 +111,7 @@
         {
             "label": "run prove active file Perl module test",
             "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-active-test.sh perl ${file}",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": {
-                "owner": "TAP",
-                "fileLocation": "relative",
-                "pattern": [
-                    {
-                        "regexp": "^#\\s+(Failed test '.*')",
-                        "message": 1
-                    },
-                    {
-                        "regexp": "^#\\s+at (.*) line (\\d+)",
-                        "line": 2,
-                        "file": 1
-                    }
-                ]
-            },
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            }
-        },
-        {
-            "label": "run SVN checkout",
-            "type": "shell",
-            "command": "bash .devcontainer/scripts/svn-checkout.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "sync module to SVN",
-            "type": "shell",
-            "command": "bash .devcontainer/scripts/sync-module-to-svn.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "FHEM: run all tests",
-            "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-all-tests.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": {
-                "owner": "TAP",
-                "fileLocation": "relative",
-                "pattern": [
-                    {
-                        "regexp": "^#\\s+(Failed test '.*')",
-                        "message": 1
-                    },
-                    {
-                        "regexp": "^#\\s+at (.*) line (\\d+)",
-                        "line": 2,
-                        "file": 1
-                    }
-                ]
-            },
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            }
-        },
-        {
-            "label": "FHEM: run single test",
-            "type": "shell",
-            "command": "FHEM_PROVE_OPTIONS='${input:proveOptions}' bash .devcontainer/scripts/run-single-test.sh ${input:testFile}",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": {
-                "owner": "TAP",
-                "fileLocation": "relative",
-                "pattern": [
-                    {
-                        "regexp": "^#\\s+(Failed test '.*')",
-                        "message": 1
-                    },
-                    {
-                        "regexp": "^#\\s+at (.*) line (\\d+)",
-                        "line": 2,
-                        "file": 1
-                    }
-                ]
-            },
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            }
-        },
-        {
-            "label": "FHEM: pick and run test",
-            "type": "shell",
-            "command": "bash .devcontainer/scripts/pick-fhem-test.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
+            "command": "prove ${input:proveOptions} --exec 'perl -I lib -I FHEM' -r ${file}",
             "problemMatcher": {
                 "owner": "TAP",
                 "fileLocation": "relative",
@@ -240,10 +135,14 @@
     ],
     "inputs":  [
         {
-            "id": "testFile",
-            "type": "promptString",
-            "description": "Path to the .t test file, relative to the repo test root",
-            "default": "path/to/test.t"
+            "id": "dynamicFHEMModuleFiles",
+            "type": "command",
+            "command": "extension.commandvariable.file.pickFile",
+            "args": {
+                "include": "t/FHEM/[0-9][0-9]*/*.{t}",
+                "multiPick" : true,
+                "keyRemember"  : "pickFHEMModuleFile"
+            }
         },
         {
             "id": "proveOptions",
@@ -270,20 +169,20 @@
             "type": "command",
             "command": "extension.commandvariable.pickStringRemember",
             "args": {
-                "description": "FHEM module tests",
+                "description": "Testfiles",
                 "options": [
                     ["Use previous selection", "${remember:FHEMTestFiles}"],
-                    ["Pick tests", "${pickFile:FHEMModuleFile}"]
-                ],
+                    ["pick tests", "${pickFile:FHEMMModuleFile}"] 
+                 ],
                 "key": "FHEMTestFiles",
-                "multiPick": true,
+                "multiPick" : true,
                 "rememberTransformed": true,
                 "pickFile": {
-                    "FHEMModuleFile": {
-                        "description": "Which FHEM tests should run?",
+                    "FHEMMModuleFile": {
+                        "description": "Which Testfiles to run?",
                         "include": "t/FHEM/[0-9][0-9]*/**/*.{t}",
-                        "multiPick": true,
-                        "keyRemember": "FHEMModuleFile"
+                        "multiPick" : true,
+                        "keyRemember": "FHEMMModuleFile"
                     }
                 }
             }
@@ -293,21 +192,21 @@
             "type": "command",
             "command": "extension.commandvariable.pickStringRemember",
             "args": {
-                "description": "Perl module tests",
+                "description": "Testfiles",
                 "options": [
                     ["Use previous selection", "${remember:PERLTestFiles}"],
-                    ["Pick tests", "${pickFile:PERLModuleFile}"]
-                ],
+                    ["pick tests", "${pickFile:PERLMModuleFile}"] 
+                 ],
                 "key": "PERLTestFiles",
-                "multiPick": true,
+                "multiPick" : true,
                 "rememberTransformed": true,
                 "pickFile": {
-                    "PERLModuleFile": {
-                        "description": "Which Perl tests should run?",
+                    "PERLMModuleFile": {
+                        "description": "Which Testfiles to run?",
                         "include": "t/**/*.{t}",
                         "exclude": "t/FHEM/[0-9][0-9]*",
-                        "multiPick": true,
-                        "keyRemember": "PERLModuleFile"
+                        "multiPick" : true,
+                        "keyRemember": "PERLMModuleFile"
                     }
                 }
             }
