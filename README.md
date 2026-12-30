@@ -6,7 +6,48 @@ Base Branch:
 ![Perl Modules&FHEM Unittests](https://github.com/RFD-FHEM/RFFHEM/workflows/Perl%20Modules&FHEM%20Unittests/badge.svg)
 ![controlsFile](https://github.com/RFD-FHEM/RFFHEM/workflows/controlsFile/badge.svg)
 
-Counterpart of SIGNALDuino uC, it's the code for FHEM to work with the data received from the uC
+SIGNALduino is an inexpensive, self-built radio stick that connects [FHEM](https://fhem.de) to devices on 433 MHz and 868 MHz.
+This repository contains the FHEM module. The firmware for the stick lives in [RFD-FHEM/SIGNALDuino](https://github.com/RFD-FHEM/SIGNALDuino).
+
+What can you do with it?
+======
+
+| You want to ... | Examples | Send or receive |
+| --- | --- | --- |
+| **Read weather data** from inexpensive sensors: temperature, humidity, rain, wind | Bresser, Oregon Scientific, TFA, Auriol (Lidl), Ecowitt / Fine Offset | receive |
+| **Watch your garden**: soil moisture, lightning, air quality, water tank level | WH51, WH57, Bresser PM2.5/10, TS-FT002 | receive |
+| **Switch remote controlled sockets** | Intertechno, Elro and other PT2262 based sockets | send and receive |
+| **Drive shutters and blinds** | Somfy RTS, Rojaflex | send and receive |
+| **Use doorbells**: get notified when somebody rings, or ring the chime from FHEM | Heidemann, Grothe, m-e, VTX | send and receive |
+| **React to smoke detectors** | Flamingo FA20RF / FA21RF / FA22RF | receive |
+| **Reuse old remote controls** as buttons for any FHEM action | Livolo, mumbi, Medion and many more | receive |
+| **Monitor energy consumption** | PCA 301, EM1000WZ, Revolt | receive |
+| **Keep an eye on the barbecue** | Temola TM40, GT-TMBBQ-01, Maverick | receive |
+| **Read wireless meters** (WMBus) | water meters and other WMBus devices | receive |
+
+FSK devices (for example many Bresser and Ecowitt sensors, LaCrosse, PCA 301) need a CC1101 radio module and the matching `rfmode`; one radio receives one mode at a time.
+WMBus additionally needs an ESP8266, ESP32 or Maple Mini.
+
+Is your device supported? See [Supported Devices / Protocols](#supported-devices--protocols).
+
+Getting started
+======
+
+The recommended beginner setup is an **Arduino Nano with a CC1101 module**.
+The step by step guide (wiring, installation, flashing) is in the [FHEM wiki](https://wiki.fhem.de/wiki/SIGNALduino) (German).
+
+1. The module is part of FHEM: run `update`, then `shutdown restart`.
+2. Define the stick:
+   `define sduino SIGNALduino /dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0@57600`
+3. Flash the firmware:
+   ```
+   attr sduino hardware nanoCC1101
+   get sduino availableFirmware
+   set sduino flash <version>
+   ```
+4. Press a button on a remote control or wait for a sensor. With `autocreate` the device shows up in FHEM.
+
+Flashing an Arduino needs `avrdude` (`sudo apt-get install avrdude`).
 
 Supported Devices / Protocols
 ======
@@ -119,35 +160,11 @@ Supported Devices / Protocols
 |WS-7035, WS-7053, WS7054 | Temperature sensor 433MHz |
 |xavax | Remote control |
 
-How to install
-======
-The Perl modules can be loaded directly into your FHEM installation:
-
-```update all https://raw.githubusercontent.com/RFD-FHEM/RFFHEM/master/controls_signalduino.txt```
-
-Prepare your Arduino nano. Look at http://www.fhemwiki.de/wiki/Datei:Fhemduino_schematic.png
-for hardware setup.
-
-
-Connect the uC via USB to your FHEM Server and define the device with it's new port:
-
-Example: ```define SDuino SIGNALduino /dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0@57600```
-
-
-You have to adapt this to your environment.
-Connection via network is also possible.
-
-If you made your setup with an Arduino, you can use this command to load the firmware on your device:
-
-```set SDuino flash```
-
-If this fails, you may need to install avrdude on your system.
-On a raspberry pi it is done via
-
-```sudo apt-get install avrdude```
-
 More Information
 =====
-Look at the FHEM Wiki, for more Information: http://www.fhemwiki.de/wiki/SIGNALDuino
+* [FHEM wiki](https://wiki.fhem.de/wiki/SIGNALduino) (German)
+* [Command reference](https://fhem.de/commandref.html#SIGNALduino)
+* [Forum support](https://forum.fhem.de/index.php/board,29.0.html)
 
-Forum Support is at: https://forum.fhem.de/index.php/board,29.0.html
+Development version of the module:
+`update all https://raw.githubusercontent.com/RFD-FHEM/RFFHEM/master/controls_signalduino.txt`
